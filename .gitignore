@@ -1,0 +1,5 @@
+/target/
+/native/
+/*.log
+/spotify.png
+/icon.svg
