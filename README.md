@@ -12,13 +12,13 @@ The mod requests Sonora on newly occupied vehicles and active headphone receiver
 
 ## Controls
 
-Hold D-pad left to open the radio wheel with Sonora selected and powered on. Use the shoulder buttons without releasing the D-pad.
+Hold D-pad left to open the radio wheel with Sonora selected and powered on. Keep D-pad left held. Tap Y to play or pause, or hold Y first and press X to lower volume or B to raise it. LB and RB stay available for station changes.
 
 | Action | Keyboard | Xbox controller |
 |---|---|---|
 | Previous / next | J / L | X / B |
 | Play or pause | K | Y |
-| Lower / raise volume | [ / ] | LB / RB |
+| Lower / raise volume | [ / ] | Y + X / Y + B |
 
 Hold either volume control to repeat in 5% steps. Volume starts at 100% each session and scales only Sonora within the game's radio mix. Ctrl+Alt+K also toggles playback with the wheel closed.
 

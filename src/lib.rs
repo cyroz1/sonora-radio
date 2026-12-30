@@ -20,7 +20,7 @@ use std::{
     thread::JoinHandle,
 };
 // The launcher reads this ELF section without loading the mod.
-const MOD_INFO: &[u8] = br#"{"name":"Sonora Radio","author":"Dot","version":"0.3.1","description":"Keep Sonora running in the background. Sonora Radio temporarily redirects its PipeWire audio into a private capture stream and plays it through the title's radio. With Sonora selected and the radio wheel open: J or X (Square) for the previous track; L or B (Circle) for the next track. K / Y plays or pauses. Brackets or LB/RB adjust Sonora volume."}"#;
+const MOD_INFO: &[u8] = br#"{"name":"Sonora Radio","author":"Dot","version":"0.3.2","description":"Keep Sonora running in the background. Sonora Radio temporarily redirects its PipeWire audio into a private capture stream and plays it through the title's radio. With Sonora selected and the radio wheel open: J or X (Square) for the previous track; L or B (Circle) for the next track. K / Y plays or pauses. Brackets or hold Y and press X/B to adjust Sonora volume."}"#;
 #[used]
 #[unsafe(link_section = ".pengvin.mod")]
 static MOD_METADATA: [u8; MOD_INFO.len()] = {
@@ -289,7 +289,7 @@ extern "C" fn pad(buttons: u32, _left: f32, _right: f32) -> u32 {
         }
     });
     if wheel::controls_active() {
-        buttons & ((1 << 5) | (1 << 10) | (1 << 11))
+        buttons & ((1 << 5) | (1 << 4) | (1 << 3))
     } else {
         0
     }
