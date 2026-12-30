@@ -651,6 +651,17 @@ struct PipeWireAudio::Impl {
         restoreCaptures(true);
         if (player.first!=pid) player={pid,sandbox(pid)};
         const bool reconcile=std::exchange(graphChanged,false);
+        // PengVIn can run in a different user namespace from the Flatpak
+        // D-Bus proxy. /proc/<pid>/root may then be unreadable. Only accept
+        // a unique Sonora portal instance, never a display name by itself.
+        constexpr auto appId="io.github.nolight132.sonora";
+        std::set<std::string> instances;
+        if(player.second.app.empty()) {
+            for(const auto& entry:clients) {
+                const auto& box=entry.second->sandbox;
+                if(box.app==appId && !box.instance.empty()) instances.insert(box.instance);
+            }
+        }
         bool verified=true, manual=false;
         for (auto& [id,node]:nodes) {
             auto& p=node->props;
@@ -668,7 +679,14 @@ struct PipeWireAudio::Impl {
                     process=client->second->pid;
                 }
                 const bool boxed=client!=clients.end() && client->second->sandbox==player.second;
-                selected=(boxed && player.second.app=="io.github.nolight132.sonora") || ((name=="sonora" || name=="io.github.nolight132.sonora" || binary=="sonora") && (boxed || descendant(process,pid)));
+                const bool portal=instances.size()==1 && client!=clients.end()
+                    && client->second->sandbox.app==appId
+                    && client->second->sandbox.instance==*instances.begin()
+                    && p["pipewire.access.portal.app_id"]==appId
+                    && p["pipewire.access.portal.instance_id"]==*instances.begin();
+                selected=portal || (boxed && player.second.app==appId)
+                    || ((name=="sonora" || name==appId || binary=="sonora")
+                        && (boxed || descendant(process,pid)));
             }
             if (!selected) continue;
             auto it=routes.find(id);

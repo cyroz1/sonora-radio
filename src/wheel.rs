@@ -221,6 +221,7 @@ pub fn update(s: &Services, context: usize) -> Option<bool> {
 struct Art {
     upcoming: [[u8; 256]; 3],
     playing: bool,
+    routed: bool,
     volume: u8,
     revision: u64,
     bytes: Vec<u8>,
@@ -242,6 +243,7 @@ impl Art {
 static ART: Mutex<Art> = Mutex::new(Art {
     upcoming: [[0; 256]; 3],
     playing: false,
+    routed: false,
     volume: 100,
     revision: 0,
     bytes: Vec::new(),
@@ -284,6 +286,7 @@ pub fn publish(runtime: *mut c_void, info: Option<&Info>, flags: u32, volume: u8
     if let Some(i) = info {
         art.upcoming = i.upcoming;
         art.playing = i.playing != 0;
+        art.routed = i.status.starts_with(b"Sonora audio routed\0");
     }
     // Retain the cache for power-on, but show the logo while powered off.
     if !radio_on(flags) {
@@ -433,7 +436,17 @@ fn panel(o: &Overlay, art: &Art) {
                 0,
             );
         };
-        label("SONORA    /    UP NEXT", 20., 15., 18., true);
+        label(
+            if art.routed {
+                "SONORA    /    UP NEXT"
+            } else {
+                "SONORA    /    AUDIO NOT ROUTED"
+            },
+            20.,
+            15.,
+            18.,
+            true,
+        );
         for (i, row) in art.upcoming.iter().enumerate() {
             let raw = &row[..row.iter().position(|v| *v == 0).unwrap_or(row.len())];
             if raw.is_empty() {

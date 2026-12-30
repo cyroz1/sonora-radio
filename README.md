@@ -33,3 +33,7 @@ Install Rust 1.100 or later, a C++20 compiler, pkg-config and development files 
 ## Credits
 
 GPL-3.0-or-later. Adapted from Dot's Spotify Radio in PengVIn 868b0c824a88-26cec89d. Includes the legacy PengVIn SDK, personal radio logic derived from SardineCat's LARP-SpotifyRadio, and the Sonora app icon from io.github.nolight132.sonora (GPL-3.0-or-later). This fork changes player discovery, audio routing, tuning, the queue HUD and input bindings.
+
+## Audio routing
+
+If the HUD says **AUDIO NOT ROUTED**, desktop playback is outside the mod’s volume control. Check that only one Sonora instance is open and restart the game. Version 0.3.3 matches the Flatpak portal identifiers on the PipeWire client and playback node when the game's user namespace hides the MPRIS proxy's process information. The mod log records routing status and accepted volume changes.

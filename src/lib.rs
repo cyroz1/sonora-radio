@@ -20,7 +20,7 @@ use std::{
     thread::JoinHandle,
 };
 // The launcher reads this ELF section without loading the mod.
-const MOD_INFO: &[u8] = br#"{"name":"Sonora Radio","author":"Dot","version":"0.3.2","description":"Keep Sonora running in the background. Sonora Radio temporarily redirects its PipeWire audio into a private capture stream and plays it through the title's radio. With Sonora selected and the radio wheel open: J or X (Square) for the previous track; L or B (Circle) for the next track. K / Y plays or pauses. Brackets or hold Y and press X/B to adjust Sonora volume."}"#;
+const MOD_INFO: &[u8] = br#"{"name":"Sonora Radio","author":"Dot","version":"0.3.3","description":"Keep Sonora running in the background. Sonora Radio temporarily redirects its PipeWire audio into a private capture stream and plays it through the title's radio. With Sonora selected and the radio wheel open: J or X (Square) for the previous track; L or B (Circle) for the next track. K / Y plays or pauses. Brackets or hold Y and press X/B to adjust Sonora volume."}"#;
 #[used]
 #[unsafe(link_section = ".pengvin.mod")]
 static MOD_METADATA: [u8; MOD_INFO.len()] = {
@@ -381,6 +381,10 @@ fn run_tick(player: bool) {
         if wheel {
             for &cmd in &commands {
                 c.volume = input::level(c.volume, cmd);
+                if matches!(cmd, 4 | 5) {
+                    s.host
+                        .log(&format!("Sonora Radio: output volume {}%", c.volume));
+                }
             }
         }
         if let Some(audio) = &c.audio {
