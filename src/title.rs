@@ -395,9 +395,12 @@ impl Title {
             let mut current = [0; TABLE_BYTES];
             s.bytes(manager + 0x40, &mut current)
                 .ok_or("unreadable station table")?;
-            let mut slots = current.chunks_exact(8).enumerate().filter_map(|(i, p)| {
-                (u64::from_le_bytes(p.try_into().unwrap()) == self.station as u64).then_some(i)
-            });
+            let mut slots = current
+                .as_chunks::<8>()
+                .0
+                .iter()
+                .enumerate()
+                .filter_map(|(i, p)| (u64::from_le_bytes(*p) == self.station as u64).then_some(i));
             if slots.next().is_some_and(|slot| slot < unlocked) && slots.next().is_none() {
                 self.manager = manager;
                 HOOK_GATE.store(1, Ordering::Release);
@@ -542,9 +545,11 @@ impl Title {
             return;
         }
         let slots: Vec<_> = current
-            .chunks_exact(8)
+            .as_chunks::<8>()
+            .0
+            .iter()
             .enumerate()
-            .filter(|(_, p)| u64::from_le_bytes((*p).try_into().unwrap()) == self.station as u64)
+            .filter(|(_, p)| u64::from_le_bytes(**p) == self.station as u64)
             .map(|(i, _)| i)
             .collect();
         let [slot] = slots.as_slice() else { return };

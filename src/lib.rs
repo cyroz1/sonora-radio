@@ -20,7 +20,7 @@ use std::{
     thread::JoinHandle,
 };
 // The launcher reads this ELF section without loading the mod.
-const MOD_INFO: &[u8] = br#"{"name":"Sonora Radio","author":"Dot","version":"0.3.0","description":"Keep Sonora running in the background. Sonora Radio temporarily redirects its PipeWire audio into a private capture stream and plays it through the title's radio. With Sonora selected and the radio wheel open: J or X (Square) for the previous track; L or B (Circle) for the next track. K / Y plays or pauses. Brackets or D-pad down/up adjust Sonora volume."}"#;
+const MOD_INFO: &[u8] = br#"{"name":"Sonora Radio","author":"Dot","version":"0.3.1","description":"Keep Sonora running in the background. Sonora Radio temporarily redirects its PipeWire audio into a private capture stream and plays it through the title's radio. With Sonora selected and the radio wheel open: J or X (Square) for the previous track; L or B (Circle) for the next track. K / Y plays or pauses. Brackets or LB/RB adjust Sonora volume."}"#;
 #[used]
 #[unsafe(link_section = ".pengvin.mod")]
 static MOD_METADATA: [u8; MOD_INFO.len()] = {
@@ -289,7 +289,7 @@ extern "C" fn pad(buttons: u32, _left: f32, _right: f32) -> u32 {
         }
     });
     if wheel::controls_active() {
-        buttons & 0xe0
+        buttons & ((1 << 5) | (1 << 10) | (1 << 11))
     } else {
         0
     }
@@ -338,7 +338,7 @@ fn run_tick(player: bool) {
         .rev()
         .find(|v| **v == 6 || **v == 7)
         .map_or(0, |v| v - 5);
-    let mut state = c
+    let state = c
         .title
         .sample(s, shortcut, power)
         .unwrap_or_else(State::new);
@@ -383,7 +383,9 @@ fn run_tick(player: bool) {
                 c.volume = input::level(c.volume, cmd);
             }
         }
-        state.radio_volume *= f32::from(c.volume) / 100.;
+        if let Some(audio) = &c.audio {
+            audio.set_volume(c.volume);
+        }
         spotify_radio_publish(c.runtime as *mut _, &state);
         for cmd in commands {
             if active && cmd == 8 {

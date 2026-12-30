@@ -42,9 +42,9 @@ impl Input {
         }
     }
     pub fn pad(&mut self, buttons: u32, now: u64) {
-        // PengVIn GameInput: A, B, X, Y, D-pad up, D-pad down.
+        // PengVIn GameInput: A, B, X, Y, LB, RB.
         self.power = buttons & (1 << 2) != 0;
-        for (i, mask) in [1 << 3, 1 << 4, 1 << 5, 1 << 7, 1 << 6]
+        for (i, mask) in [1 << 3, 1 << 4, 1 << 5, 1 << 10, 1 << 11]
             .into_iter()
             .enumerate()
         {
@@ -91,11 +91,11 @@ pub fn level(volume: u8, cmd: u32) -> u8 {
 }
 #[test]
 fn controls() {
-    for (key, button, cmd) in [(b'K', 5, 3), (0xdb, 7, 4), (0xdd, 6, 5)] {
+    for (key, button, cmd) in [(b'K', 5, 3), (0xdb, 10, 4), (0xdd, 11, 5)] {
         for pad in [false, true] {
             let mut i = Input::default();
             if pad {
-                i.pad(1 << button, 0)
+                i.pad((1 << 8) | (1 << button), 0)
             } else {
                 i.keys(&[key], 0)
             }

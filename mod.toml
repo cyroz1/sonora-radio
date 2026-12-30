@@ -1,4 +1,5 @@
 name = "Sonora Radio"
+version = "0.3.1"
 author = "Dot"
 library = "sonora-radio.so"
-enabled = true
+enabled = false

@@ -24,7 +24,7 @@ fn main() {
         "sqlite3",
     ]
     .into_iter()
-    .map(|name| {
+    .inspect(|&name| {
         let library = pkg_config::Config::new()
             .cargo_metadata(false)
             .probe(name)
@@ -32,7 +32,6 @@ fn main() {
         for path in library.include_paths {
             build.include(path);
         }
-        name
     })
     .collect();
     for source in [

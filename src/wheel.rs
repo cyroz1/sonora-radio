@@ -470,7 +470,7 @@ fn panel(o: &Overlay, art: &Art) {
             18.,
             true,
         );
-        label("[ / ]   D-pad down / up", 20., 217., 17., false);
+        label("[ / ]   LB / RB", 20., 217., 17., false);
         label(&format!("Vol  {}%", art.volume), 276., 217., 17., true);
         (o.rect)(
             o.ctx,
